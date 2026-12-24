@@ -16,6 +16,8 @@ type Props = {
   positionRef: RefObject<number>;
   /** The HTML screenshots. The file each one picked is reused as the texture, from cache. */
   imagesRef: RefObject<(HTMLImageElement | null)[]>;
+  /** Silent recordings that replace a screenshot while they play. */
+  clipsRef: RefObject<(HTMLVideoElement | null)[]>;
   onReadyChange: (ready: boolean) => void;
 };
 
@@ -83,6 +85,35 @@ function useScreenTexture(imagesRef: Props["imagesRef"], index: number) {
   return texture;
 }
 
+/** The recording as a texture, only while it is playing. */
+function useClipTexture(clipsRef: Props["clipsRef"], index: number) {
+  const [texture, setTexture] = useState<THREE.VideoTexture | null>(null);
+
+  useEffect(() => {
+    const clip = clipsRef.current[index];
+    if (!clip) return;
+    let created: THREE.VideoTexture | undefined;
+    const start = () => {
+      if (!created) {
+        created = new THREE.VideoTexture(clip);
+        created.colorSpace = THREE.SRGBColorSpace;
+      }
+      setTexture(created);
+    };
+    const stop = () => setTexture(null);
+    if (!clip.paused) start();
+    clip.addEventListener("playing", start);
+    clip.addEventListener("ended", stop);
+    return () => {
+      clip.removeEventListener("playing", start);
+      clip.removeEventListener("ended", stop);
+      created?.dispose();
+    };
+  }, [clipsRef, index]);
+
+  return texture;
+}
+
 function Contents({ environment, aspect, texture, mirrored = false }: {
   environment: Environment;
   aspect?: number;
@@ -119,7 +150,7 @@ function Contents({ environment, aspect, texture, mirrored = false }: {
             // Unlit, without fog or tone mapping: the interface keeps its exact colours.
             <mesh>
               <planeGeometry args={[SCREEN.width, height]} />
-              <meshBasicMaterial map={texture} toneMapped={false} fog={false} transparent userData={{ opacity: mirrored ? 0.4 : 1 }} />
+              <meshBasicMaterial key={texture.uuid} map={texture} toneMapped={false} fog={false} transparent userData={{ opacity: mirrored ? 0.4 : 1 }} />
             </mesh>
           )}
         </group>
@@ -128,17 +159,19 @@ function Contents({ environment, aspect, texture, mirrored = false }: {
   );
 }
 
-function Station({ station, index, layout, positionRef, imagesRef }: {
+function Station({ station, index, layout, positionRef, imagesRef, clipsRef }: {
   station: ArchiveStation;
   index: number;
   layout: Layout;
   positionRef: RefObject<number>;
   imagesRef: Props["imagesRef"];
+  clipsRef: Props["clipsRef"];
 }) {
   const group = useRef<THREE.Group>(null);
   const texture = useScreenTexture(imagesRef, index);
+  const clip = useClipTexture(clipsRef, index);
   const environment = environments[station.slug] ?? fallbackEnvironment;
-  const contents = { environment, texture, aspect: station.aspect };
+  const contents = { environment, texture: clip ?? texture, aspect: station.aspect };
   const { gl, scene, camera } = useThree();
 
   // Upload the picture and compile materials before the station is visible, so its first frame does not stall.
@@ -265,7 +298,7 @@ function buildHall(count: number, spacing: number) {
   };
 }
 
-export default function ArchiveScene({ stations, positionRef, imagesRef, onReadyChange }: Props) {
+export default function ArchiveScene({ stations, positionRef, imagesRef, clipsRef, onReadyChange }: Props) {
   const shape = useSceneShape();
   const layout = LAYOUT[shape];
   const currentRef = useRef(0);
@@ -293,7 +326,7 @@ export default function ArchiveScene({ stations, positionRef, imagesRef, onReady
       {/* Only the current project and its neighbours exist; the rest free their textures. */}
       {stations.map((station, index) =>
         Math.abs(index - active) <= 1 ? (
-          <Station key={station.slug} station={station} index={index} layout={layout} positionRef={currentRef} imagesRef={imagesRef} />
+          <Station key={station.slug} station={station} index={index} layout={layout} positionRef={currentRef} imagesRef={imagesRef} clipsRef={clipsRef} />
         ) : null,
       )}
     </SceneCanvas>

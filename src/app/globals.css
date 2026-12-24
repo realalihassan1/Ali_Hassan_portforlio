@@ -128,7 +128,8 @@
 
 /* Once a screenshot is drawn in the 3D archive, its HTML copy steps back but stays available to assistive tech. */
 .archive-screen { transition: opacity 0.4s; }
-[data-live="true"] .archive-screen[data-in-scene] { opacity: 0; }
+[data-live="true"] .archive-screen[data-in-scene],
+[data-live="true"] .archive-screen[data-in-scene] ~ video { opacity: 0; }
 
 .menu-dialog::backdrop { background: rgb(8 11 20 / 70%); }
 .menu-dialog {

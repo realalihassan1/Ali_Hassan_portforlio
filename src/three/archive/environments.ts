@@ -80,11 +80,11 @@ const conversation: Box[] = range(7).flatMap((row): Box[] => [
 export const environments: Record<string, Environment> = {
   visionary: { accent: "#c9a24d", boxes: cockpit },
   "face-attendance": { accent: "#4d86ff", boxes: scanner, scan: true },
-  "cuibex-crm": { accent: "#3f74e0", boxes: pipeline },
+  "insight-crm": { accent: "#3f74e0", boxes: pipeline },
   "alaya-eye-care": { accent: "#7cc3e6", boxes: [], rings: [[3.75, -0.5], [3.95, -1.6], [4.2, -2.7], [4.5, -3.8]] },
   "momentum-international": {
-    accent: "#8995a8",
-    boxes: [...outline(6, 3.75, 0), ...outline(6, 3.75, -1.5, 0.02), ...outline(6, 3.75, -3, 0.012)],
+    accent: "#c9a24d",
+    boxes: [...outline(7, 4.2, -0.8, 0.02), ...outline(8.2, 4.7, -2, 0.02), ...outline(9.6, 5.2, -3.2, 0.012)],
   },
   "mediguide-ai": { accent: "#d9606b", boxes: pulse },
   "finwise-ai": { accent: "#e0b354", boxes: columns },

@@ -8,7 +8,7 @@ export function Projects() {
     <section id="projects" aria-labelledby="projects-title" className="border-t border-line pt-24 md:pt-36">
       <div className="shell grid gap-10 pb-16 lg:grid-cols-[1fr_auto] lg:items-end">
         <h2 id="projects-title" className="reveal-title max-w-[18ch] text-title leading-[1.02]">
-          Eight projects, <Highlight>one archive</Highlight>
+          The project <Highlight>archive</Highlight>
         </h2>
         <Link
           href="#experience"

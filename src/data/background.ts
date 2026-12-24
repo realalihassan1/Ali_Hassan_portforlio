@@ -8,8 +8,8 @@ export type Role = {
 };
 
 export const experience: Role[] = [
-  { organisation: "ONEXA", title: "Co-founder / AI Engineer" },
-  { organisation: "CUIBEX", title: "AI Engineer" },
+  { organisation: "ONEXA", title: "Co-founder / AI Engineer", period: "October 2026 to present" },
+  { organisation: "CUIBEX", title: "AI Engineer", period: "September to October 2026" },
 ];
 
 /** Only skills found in Ali's public code. Others are added once confirmed. */

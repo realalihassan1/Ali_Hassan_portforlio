@@ -1,14 +1,23 @@
 import type { StaticImageData } from "next/image";
 import alaya from "@/assets/projects/alaya-eye-care.webp";
-import cuibex from "@/assets/projects/cuibex-crm.webp";
 import faceAttendance from "@/assets/projects/face-attendance.webp";
 import finwise from "@/assets/projects/finwise-ai.webp";
+import insight from "@/assets/projects/insight-crm.webp";
 import mediguide from "@/assets/projects/mediguide-ai.webp";
+import momentum from "@/assets/projects/momentum-international.webp";
 import onegpt from "@/assets/projects/onegpt.webp";
 import visionary from "@/assets/projects/visionary.webp";
 
-/** A real capture of the running application, never a mockup. */
-export type Screenshot = { image: StaticImageData; alt: string; sampleData?: boolean };
+/** A real capture of the running application. Anything else must say what it is in `caption`. */
+export type Screenshot = {
+  image: StaticImageData;
+  alt: string;
+  caption?: string;
+  /** Short silent recording, with the same proportions as the image. */
+  clip?: { src: string; action: string };
+};
+
+const SAMPLE = "Real screen, shown with sample data.";
 
 /**
  * Single source of truth for the project archive.
@@ -28,6 +37,8 @@ export type Project = {
   contribution?: string;
   github?: string;
   demo?: string;
+  /** Longer explanation elsewhere on the page. */
+  more?: { text: string; href: string };
   /** Third-party work the project is built on. */
   credit?: { text: string; href: string };
   /** Short note shown beside the links, e.g. a disclaimer. */
@@ -49,6 +60,7 @@ export const projects: Project[] = [
     screenshot: {
       image: visionary,
       alt: "ONEXA Visionary desktop app: system gauges and status on the left, a face drawn from connected points in the centre marked Listening, and communication and command panels on the right.",
+      clip: { src: "/clips/visionary.webm", action: "Watch the assistant wake up" },
     },
     credit: { text: "Built on Mark LVII by FatihMakes, CC BY-NC 4.0", href: "https://github.com/FatihMakes/Mark-LVII" },
     technologies: ["Python", "PyQt6", "Gemini Live API"],
@@ -58,33 +70,35 @@ export const projects: Project[] = [
     name: "Face Recognition Attendance",
     category: "Computer Vision / AI",
     summary:
-      "A university team project that marks attendance from a webcam. It matches enrolled faces, rejects unknown people and asks for a blink before recording anyone as present.",
-    problem: "Calling a register takes class time, and a simple face match can be fooled by a stranger or a photo.",
+      "Computer vision that marks attendance live. The camera recognises a student, waits for a blink, then records them as present.",
+    problem: "Registers take class time, and a printed photo can fool a simple face match.",
     approach:
-      "YuNet finds the face and ArcFace compares it with enrolled students. Unclear matches go to a teacher for review, and face templates are stored encrypted, with consent and an expiry date.",
+      "YuNet detects the face, ArcFace identifies it and facial landmarks track the eyes. A blink turns the box from amber to green. Unknown faces are rejected.",
     screenshot: {
       image: faceAttendance,
-      alt: "FaceAttend teacher console showing one class session with present, late and absent totals above a table of sample students.",
-      sampleData: true,
+      alt: "Live camera view of the attendance app: a green box around Ali Hassan's face, labelled marked, with the match score and one detected blink underneath.",
+      caption: "Real recording of the app, a university team project.",
+      clip: { src: "/clips/face-attendance.webm", action: "Watch live marking" },
     },
     technologies: ["Python", "FastAPI", "OpenCV", "ONNX Runtime", "React", "TypeScript", "PostgreSQL"],
   },
   {
-    slug: "cuibex-crm",
-    name: "CUIBEX CRM",
-    category: "AI Engineering / CRM / Business Automation",
+    slug: "insight-crm",
+    name: "Insight CRM",
+    category: "Lead Generation / AI Outreach / CRM",
     summary:
-      "Finds businesses across several map sources, enriches and qualifies them from their websites, then drafts outreach emails that a person reviews before sending.",
-    problem: "Finding suitable businesses, checking their websites and writing to each one by hand is slow.",
+      "The foundation of a complete business solution: it finds leads, qualifies them, writes each one a personal email and sends campaigns with safeguards against spam and account blocks.",
+    problem: "Writing to every business by hand is slow, while generic bulk email lands in spam and puts the sending account at risk.",
     approach:
-      "A FastAPI service merges results from Foursquare, OpenStreetMap and Overture, scores each lead and drafts emails with Gemini. The Next.js workspace keeps a person in charge of what is sent.",
+      "Gemini drafts from each lead's own details. A person approves, then a queue paces sending, respects limits and honours every opt-out.",
     screenshot: {
-      image: cuibex,
+      image: insight,
       alt: "CRM pipeline overview with business, email and qualification totals above a table of scored sample leads.",
-      sampleData: true,
+      caption: SAMPLE,
     },
     technologies: ["Python", "FastAPI", "Next.js", "TypeScript", "SQLite", "Gemini"],
     github: "https://github.com/realalihassan1/lead-insight",
+    more: { text: "How it works", href: "#insight-in-detail" },
   },
   {
     slug: "alaya-eye-care",
@@ -98,7 +112,7 @@ export const projects: Project[] = [
     screenshot: {
       image: alaya,
       alt: "Alaya Eye Care examination report form with sample patient details and a table of findings for the left and right eye.",
-      sampleData: true,
+      caption: SAMPLE,
     },
     technologies: ["Next.js", "React", "JavaScript"],
     demo: "https://alaya-eye-care.vercel.app",
@@ -106,8 +120,16 @@ export const projects: Project[] = [
   {
     slug: "momentum-international",
     name: "Momentum International",
-    category: "Digital Solutions / Software Development",
-    summary: "Case study in preparation.",
+    category: "Document AI / Data Extraction",
+    summary: "Turns physical paperwork into structured, editable digital records, including handwritten forms.",
+    problem: "Paper records mean repeated typing, handwriting that is hard to read and information scattered across files.",
+    approach:
+      "The system reads printed and handwritten text, extracts fields in context and maps them to records for properties, owners and renters. Verified records export to Excel.",
+    screenshot: {
+      image: momentum,
+      alt: "Two promotional slides for Momentum International. One shows paper documents turning into digital data, the other a completed form with its fields extracted into data cards.",
+      caption: "Promotional slides for the project, not screens from the app.",
+    },
     technologies: [],
   },
   {
@@ -136,11 +158,11 @@ export const projects: Project[] = [
       "Takes monthly income and spending, calculates the ratios in plain Python, then asks a language model for priorities and a plan for next month.",
     problem: "Raw income and spending figures do not show what to change next.",
     approach:
-      "Nine expense categories feed fixed calculations, so the numbers never depend on the model. LangChain then turns the results into a structured, readable plan.",
+      "Expense categories feed fixed calculations, so the numbers never depend on the model. LangChain then turns the results into a structured, readable plan.",
     screenshot: {
       image: finwise,
       alt: "FinWise AI dashboard with the heading Know where your money should go next above a monthly budget form with sample amounts.",
-      sampleData: true,
+      caption: SAMPLE,
     },
     technologies: ["Python", "Streamlit", "LangChain", "OpenAI"],
     github: "https://github.com/realalihassan1/FinWise-AI-ah",
