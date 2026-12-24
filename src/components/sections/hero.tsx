@@ -16,18 +16,18 @@ export function Hero() {
     >
       <HeroBackdrop />
       <div className="shell">
-        <p className="text-lead text-body">{profile.role}</p>
+        <p className="hero-rise text-lead text-body">{profile.role}</p>
         <h1
           id="hero-title"
-          className="-ml-[0.05em] mt-2 text-[23.5vw] uppercase leading-[0.84] tracking-[-0.06em] lg:text-[min(13.5vw,30svh,15.5rem)]"
+          className="hero-drift -ml-[0.05em] mt-2 text-[23.5vw] uppercase leading-[0.84] tracking-[-0.06em] lg:text-[min(13.5vw,30svh,15.5rem)]"
         >
-          Ali <br />
-          Hassan
+          <span className="hero-line"><span>Ali </span></span>
+          <span className="hero-line [--delay:90ms]"><span>Hassan</span></span>
         </h1>
       </div>
       <HeroPortrait />
       <div className="shell relative -mt-11 pb-10 lg:mt-10 lg:pb-14">
-        <div className="flex flex-col lg:max-w-[46%]">
+        <div className="hero-rise flex flex-col [--delay:260ms] lg:max-w-[46%]">
           <p className="text-[1.375rem] leading-snug tracking-tight text-strong md:text-3xl">
             {lead}. <span className="block text-muted">{close}</span>
           </p>

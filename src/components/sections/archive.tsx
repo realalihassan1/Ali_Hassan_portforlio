@@ -1,11 +1,13 @@
 "use client";
 
+import { MotionConfig, motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ExternalLink } from "@/components/ui/external-link";
 import type { Project } from "@/data/projects";
+import { transitions } from "@/lib/motion";
 import { useArchivePosition } from "@/lib/use-archive-position";
 import { useReducedMotion, useWebGL } from "@/three/core/capabilities";
 import { SceneBoundary } from "@/three/core/scene-boundary";
@@ -32,32 +34,47 @@ export function Archive({ projects }: { projects: Project[] }) {
 
   return (
     <div data-live={live} className="relative overflow-x-clip">
-      <div aria-hidden="true" className="pointer-events-none sticky top-0 -mb-[100svh] h-svh overflow-hidden">
-        {webgl && !still && (
-          <SceneBoundary>
-            <ArchiveScene stations={stations} positionRef={position} imagesRef={images} onReadyChange={setLive} />
-          </SceneBoundary>
-        )}
-        <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-bg to-transparent" />
+      {/* The absolute layer keeps the sticky hall inside the archive, so it never covers the next section. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="sticky top-0 h-svh overflow-hidden">
+          {webgl && !still && (
+            <SceneBoundary>
+              <ArchiveScene stations={stations} positionRef={position} imagesRef={images} onReadyChange={setLive} />
+            </SceneBoundary>
+          )}
+          <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-bg to-transparent" />
+        </div>
       </div>
 
-      <nav aria-label="Projects" className="sticky top-[calc(100svh-4rem)] z-10 hidden h-0 motion-safe:xl:block">
-        <ul className="shell flex justify-center gap-1">
-          {projects.map((project, index) => (
-            <li key={project.slug}>
-              <Link
-                href={`#${project.slug}`}
-                aria-current={index === active ? "true" : undefined}
-                title={project.name}
-                className="grid size-11 place-items-center font-mono text-sm text-muted transition-colors hover:text-strong aria-[current]:text-accent"
-              >
-                <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                <span className="sr-only">{project.name}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {/* Starts one screen down, so the index appears only once the first project is in place. */}
+      <div className="pointer-events-none absolute inset-x-0 top-[100svh] bottom-0 z-10 hidden motion-safe:xl:block">
+        <nav aria-label="Projects" className="pointer-events-auto sticky top-[calc(100svh-4rem)] mx-auto w-fit">
+          <MotionConfig reducedMotion="user">
+            <ul className="flex gap-1">
+              {projects.map((project, index) => (
+                <li key={project.slug}>
+                  <Link
+                    href={`#${project.slug}`}
+                    aria-current={index === active ? "true" : undefined}
+                    title={project.name}
+                    className="relative grid size-11 place-items-center font-mono text-sm text-muted transition-colors hover:text-strong aria-[current]:text-accent"
+                  >
+                    <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="sr-only">{project.name}</span>
+                    {index === active && (
+                      <motion.span
+                        layoutId="archive-indicator"
+                        transition={transitions.indicator}
+                        className="absolute inset-x-2.5 bottom-1.5 h-0.5 bg-accent"
+                      />
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </MotionConfig>
+        </nav>
+      </div>
 
       <ol ref={list} className="relative isolate">
         {projects.map((project, index) => (
@@ -104,13 +121,13 @@ function ProjectInfo({ project }: { project: Project }) {
 
   return (
     <>
-      <h3 id={`${project.slug}-name`} className="text-4xl leading-[1.05] xl:text-5xl">{name}</h3>
+      <h3 id={`${project.slug}-name`} className="reveal text-4xl leading-[1.05] xl:text-5xl">{name}</h3>
       <p className="mt-2 text-sm text-muted">{category}</p>
-      <p className="mt-5 max-w-[60ch] text-strong">{summary}</p>
+      <p className="reveal mt-5 max-w-[60ch] text-strong">{summary}</p>
       {details.length > 0 && (
         <dl className="mt-5 grid max-w-[60ch] gap-3 text-sm leading-relaxed">
           {details.map(([term, text]) => (
-            <div key={term}>
+            <div key={term} className="reveal">
               <dt className="text-muted">{term}</dt>
               <dd>{text}</dd>
             </div>

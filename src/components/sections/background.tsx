@@ -4,7 +4,7 @@ import { education, experience, expertise } from "@/data/background";
 export function Experience() {
   return (
     <Section id="experience" title={<>Where I <Highlight>build</Highlight></>}>
-      <ol className="ml-1 border-l border-line">
+      <ol className="timeline relative ml-1 border-l border-line">
         {experience.map((role) => (
           <li key={role.organisation} className="reveal relative pb-14 pl-8 last:pb-0 md:pl-14">
             <span aria-hidden="true" className="absolute -left-[5px] top-3 size-2.5 rounded-full bg-accent" />

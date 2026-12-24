@@ -11,7 +11,7 @@ type Props = ComponentProps<typeof Link> & { variant?: keyof typeof styles };
 export function ButtonLink({ variant = "primary", className = "", ...props }: Props) {
   return (
     <Link
-      className={`inline-flex min-h-12 items-center justify-center rounded-full px-6 font-medium transition-colors duration-200 ${styles[variant]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center rounded-full px-6 font-medium transition-[color,background-color,border-color,scale] duration-200 active:scale-[0.97] ${styles[variant]} ${className}`}
       {...props}
     />
   );

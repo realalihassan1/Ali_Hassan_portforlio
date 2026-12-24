@@ -23,6 +23,11 @@ const FOV = 35;
 const HALF = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 const DOOR: Door = { width: 15, height: 6.2, post: 0.16, depth: 0.5 };
 
+const GATE = withReflection(doorwayEdge({ width: 9, height: 5, post: 0.1, depth: 0 }, 0).map(({ position, scale }) => ({
+  position,
+  scale: [Math.max(scale[0], 0.05), Math.max(scale[1], 0.05), 0.05],
+})));
+
 /** Where the screen sits in the viewport. Must match the HTML layout in archive.tsx. */
 const LAYOUT = {
   full: { spacing: 15, weave: 2.6, x: 0.17, y: 0.02, width: 0.56, height: 0.7 },
@@ -130,6 +135,13 @@ function Station({ station, index, layout, positionRef, imagesRef }: {
   const texture = useScreenTexture(imagesRef, index);
   const environment = environments[station.slug] ?? fallbackEnvironment;
   const contents = { environment, texture, aspect: station.aspect };
+  const { gl, scene, camera } = useThree();
+
+  // Upload the picture and compile materials before the station is visible, so its first frame does not stall.
+  useEffect(() => {
+    if (texture) gl.initTexture(texture);
+    void gl.compileAsync(scene, camera);
+  }, [gl, scene, camera, texture]);
 
   useFrame(({ clock }) => {
     if (!group.current) return;
@@ -161,6 +173,7 @@ function Rig({ stations, layout, targetRef, currentRef, onStation }: {
 }) {
   const floor = useRef<THREE.Group>(null);
   const light = useRef<THREE.PointLight>(null);
+  const gate = useRef<THREE.Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const colors = useState(() =>
     stations.map(({ slug }) => new THREE.Color((environments[slug] ?? fallbackEnvironment).accent)),
@@ -187,8 +200,9 @@ function Rig({ stations, layout, targetRef, currentRef, onStation }: {
     const from = clamp(Math.floor(currentRef.current), 0, stations.length - 1);
     const to = Math.min(from + 1, stations.length - 1);
     const mix = currentRef.current - from;
-    const side = lerp(sideOf(from), sideOf(to), mix);
-    onStation(Math.round(currentRef.current));
+    const between = clamp(mix, 0, 1);
+    const side = lerp(sideOf(from), sideOf(to), between);
+    onStation(clamp(Math.round(currentRef.current), 0, stations.length - 1));
 
     const lens = camera as THREE.PerspectiveCamera;
     const aspect = size.width / size.height;
@@ -199,19 +213,36 @@ function Rig({ stations, layout, targetRef, currentRef, onStation }: {
     camera.position.x = side * layout.weave + damp(camera.position.x - side * layout.weave, pointer.current.x * 0.22, 3, step);
     camera.position.y = damp(camera.position.y, SCREEN.y - pointer.current.y * 0.1, 3, step);
     camera.position.z = -currentRef.current * layout.spacing + distance;
+    // Glance toward the next screen while crossing the hall, then straighten up.
+    const crossing = Math.sin(between * Math.PI);
+    camera.rotation.y = layout.weave ? crossing * (sideOf(from) - sideOf(to)) * 0.05 : 0;
     // Shift the picture, not the camera, so the screen sits beside the text without skewed verticals.
     lens.setViewOffset(size.width, size.height, -side * layout.x * size.width, -layout.y * size.height, size.width, size.height);
 
     if (floor.current) floor.current.position.z = camera.position.z - distance;
     if (light.current) {
       light.current.position.set(side * layout.weave, 4.6, -currentRef.current * layout.spacing + 1.5);
-      light.current.color.lerpColors(colors[from], colors[to], mix);
+      light.current.color.lerpColors(colors[from], colors[to], between);
+    }
+    if (gate.current) {
+      gate.current.position.z = -(from + 0.75) * layout.spacing;
+      gate.current.visible = crossing > 0.01;
+      gate.current.traverse((object) => {
+        const material = (object as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+        material?.color.copy(colors[to]).multiplyScalar(crossing);
+      });
     }
   }, -1);
 
   return (
     <>
       <pointLight ref={light} intensity={34} distance={13} />
+      {/* A gate in the next project's colour lights up around it while the camera crosses. */}
+      <group ref={gate} visible={false}>
+        <Boxes boxes={GATE}>
+          <meshBasicMaterial blending={THREE.AdditiveBlending} transparent depthWrite={false} />
+        </Boxes>
+      </group>
       <group ref={floor} renderOrder={1}>
         <Floor shadows={false} z={0} />
       </group>

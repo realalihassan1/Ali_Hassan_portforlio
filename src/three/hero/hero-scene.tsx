@@ -38,6 +38,9 @@ function buildHall(count: number) {
 
 const HALLS = { full: buildHall(8), compact: buildHall(5) };
 
+const OPENING = 3;
+const lerpPace = (seconds: number) => THREE.MathUtils.lerp(1.6, 6, Math.min(seconds / 2.5, 1));
+
 function Rig({ compact, still }: { compact: boolean; still: boolean }) {
   const eye = compact ? EYES.compact : EYES.full;
   const pointer = useRef({ x: 0, y: 0 });
@@ -69,9 +72,11 @@ function Rig({ compact, still }: { compact: boolean; still: boolean }) {
 
     const step = Math.min(delta, 0.05);
     const scrolled = Math.min(window.scrollY / window.innerHeight, 1);
+    // The opening move glides in slowly; after that the camera answers scroll quickly.
+    const pace = lerpPace(clock.elapsedTime);
     camera.position.x = THREE.MathUtils.damp(camera.position.x, pointer.current.x * 0.32, 3, step);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, eye.y - pointer.current.y * 0.12, 3, step);
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, eye.z - scrolled * 3.2, 6, step);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, eye.z - scrolled * 3.2, pace, step);
 
     if (sweep.current) {
       sweep.current.position.z = THREE.MathUtils.lerp(-13, 0, (Math.sin(clock.elapsedTime * 0.22) + 1) / 2);
@@ -88,7 +93,7 @@ export default function HeroScene() {
   const { frames, edges, accent } = compact ? HALLS.compact : HALLS.full;
 
   return (
-    <SceneCanvas shadows={compact ? false : "percentage"} camera={{ fov: FOV, near: 0.1, far: 40, position: [0, eye.y, eye.z], rotation: [0, 0, 0] }}>
+    <SceneCanvas shadows={compact ? false : "percentage"} camera={{ fov: FOV, near: 0.1, far: 40, position: [0, eye.y, eye.z + (still ? 0 : OPENING)], rotation: [0, 0, 0] }}>
       <fog attach="fog" args={["#080b14", eye.z, eye.z + 18]} />
       <hemisphereLight args={["#5b7fc4", "#0a1020", 0.9]} />
       <directionalLight
