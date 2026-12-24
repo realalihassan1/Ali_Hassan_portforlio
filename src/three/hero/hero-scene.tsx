@@ -1,9 +1,10 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useCompactScene, useReducedMotion } from "../core/capabilities";
+import { Boxes, Floor, doorway, doorwayEdge, withReflection, type Door } from "../core/hall";
 import { SceneCanvas } from "../core/scene-canvas";
 
 /**
@@ -15,7 +16,7 @@ const EYES = {
   // Further back and higher, so on narrow screens the doorway frames the portrait below the name.
   compact: { y: 2.6, z: 18.5 },
 };
-const DOOR = { width: 4.3, height: 4.15, post: 0.13, depth: 0.42 };
+const DOOR: Door = { width: 4.3, height: 4.15, post: 0.13, depth: 0.42 };
 const SPACING = 2.1;
 const PORTRAIT_DOOR_Z = -1.2;
 const HALL_END = -17;
@@ -23,94 +24,19 @@ const FOV = 35;
 /** Horizontal centre of the portrait, as a fraction of the viewport. Matches hero-portrait.tsx. */
 const CENTRE = 0.73;
 
-type Box = { position: [number, number, number]; scale: [number, number, number] };
-
-function doorway(z: number): Box[] {
-  const { width, height, post, depth } = DOOR;
-  return [
-    { position: [-width / 2, height / 2, z], scale: [post, height, depth] },
-    { position: [width / 2, height / 2, z], scale: [post, height, depth] },
-    { position: [0, height, z], scale: [width + post, post, depth] },
-  ];
-}
-
-/** Light strips along the inside front edge of a doorway. */
-function doorwayEdge(z: number): Box[] {
-  const { width, height, post, depth } = DOOR;
-  const x = width / 2 - post / 2;
-  const front = z + depth / 2;
-  return [
-    { position: [-x, height / 2, front], scale: [0.018, height, 0.018] },
-    { position: [x, height / 2, front], scale: [0.018, height, 0.018] },
-    { position: [0, height - post / 2, front], scale: [width - post, 0.018, 0.018] },
-  ];
-}
-
-/** The floor reflection is the same geometry upside down beneath a translucent floor. */
-const withReflection = (boxes: Box[]): Box[] => [
-  ...boxes,
-  ...boxes.map(({ position: [x, y, z], scale }): Box => ({ position: [x, -y, z], scale })),
-];
-
-function Boxes({ boxes, shadows, children }: { boxes: Box[]; shadows?: boolean; children: React.ReactNode }) {
-  const mesh = useRef<THREE.InstancedMesh>(null);
-
-  useLayoutEffect(() => {
-    const target = mesh.current;
-    if (!target) return;
-    const helper = new THREE.Object3D();
-    boxes.forEach(({ position, scale }, index) => {
-      helper.position.set(...position);
-      helper.scale.set(...scale);
-      helper.updateMatrix();
-      target.setMatrixAt(index, helper.matrix);
-    });
-    target.instanceMatrix.needsUpdate = true;
-    target.computeBoundingSphere();
-  }, [boxes]);
-
-  return (
-    <instancedMesh key={boxes.length} ref={mesh} args={[undefined, undefined, boxes.length]} castShadow={shadows}>
-      <boxGeometry />
-      {children}
-    </instancedMesh>
-  );
-}
-
 const hall = (count: number) =>
   Array.from({ length: count }, (_, index) => PORTRAIT_DOOR_Z - index * SPACING);
 
 function buildHall(count: number) {
   const doors = hall(count);
   return {
-    frames: withReflection(doors.flatMap(doorway)),
-    edges: withReflection(doors.slice(1).flatMap(doorwayEdge)),
-    accent: withReflection(doorwayEdge(PORTRAIT_DOOR_Z)),
+    frames: withReflection(doors.flatMap((z) => doorway(DOOR, z))),
+    edges: withReflection(doors.slice(1).flatMap((z) => doorwayEdge(DOOR, z))),
+    accent: withReflection(doorwayEdge(DOOR, PORTRAIT_DOOR_Z)),
   };
 }
 
 const HALLS = { full: buildHall(8), compact: buildHall(5) };
-
-/** Fades to nothing at its edges, so the hall has no visible horizon line. */
-const floorGeometry = (() => {
-  const geometry = new THREE.PlaneGeometry(26, 34, 26, 34);
-  const { position } = geometry.attributes;
-  const colors = new Float32Array(position.count * 4).fill(1);
-  for (let index = 0; index < position.count; index++) {
-    const distance = Math.hypot(position.getX(index) / 13, position.getY(index) / 17);
-    colors[index * 4 + 3] = 1 - THREE.MathUtils.smoothstep(distance, 0.35, 0.95);
-  }
-  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 4));
-  return geometry;
-})();
-
-function Floor({ shadows }: { shadows: boolean }) {
-  return (
-    <mesh geometry={floorGeometry} dispose={null} rotation-x={-Math.PI / 2} position={[0, 0, -4]} receiveShadow={shadows}>
-      <meshStandardMaterial vertexColors color="#0f1729" roughness={0.55} metalness={0.1} transparent opacity={0.84} />
-    </mesh>
-  );
-}
 
 function Rig({ compact, still }: { compact: boolean; still: boolean }) {
   const eye = compact ? EYES.compact : EYES.full;

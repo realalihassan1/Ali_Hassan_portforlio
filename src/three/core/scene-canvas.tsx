@@ -4,13 +4,16 @@ import { Canvas, type CanvasProps } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import { useCompactScene, useReducedMotion } from "./capabilities";
 
-type Props = Pick<CanvasProps, "camera" | "children" | "shadows">;
+type Props = Pick<CanvasProps, "camera" | "children" | "shadows"> & {
+  /** Reports when the canvas is drawing, and when it stops (for example after a lost GPU context). */
+  onReadyChange?: (ready: boolean) => void;
+};
 
 /**
  * Decorative canvas shared by every scene. It never takes pointer events, stops
  * rendering off screen, and draws a still frame when reduced motion is requested.
  */
-export function SceneCanvas({ children, shadows, camera }: Props) {
+export function SceneCanvas({ children, shadows, camera, onReadyChange }: Props) {
   const wrapper = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const [ready, setReady] = useState(false);
@@ -38,9 +41,13 @@ export function SceneCanvas({ children, shadows, camera }: Props) {
         gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
         style={{ pointerEvents: "none" }}
         onCreated={({ gl }) => {
-          setReady(true);
-          gl.domElement.addEventListener("webglcontextlost", () => setReady(false));
-          gl.domElement.addEventListener("webglcontextrestored", () => setReady(true));
+          const report = (value: boolean) => {
+            setReady(value);
+            onReadyChange?.(value);
+          };
+          report(true);
+          gl.domElement.addEventListener("webglcontextlost", () => report(false));
+          gl.domElement.addEventListener("webglcontextrestored", () => report(true));
         }}
       >
         {children}
