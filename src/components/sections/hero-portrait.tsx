@@ -8,7 +8,7 @@ import { profile } from "@/data/profile";
  */
 export function HeroPortrait() {
   return (
-    <div className="hero-recede relative mx-auto aspect-[604/897] h-[min(41svh,24rem)] lg:absolute lg:bottom-0 lg:left-[73%] lg:h-[min(82svh,52vw,48rem)] lg:-translate-x-1/2">
+    <div className="hero-recede relative mx-auto aspect-[604/897] h-[min(41svh,24rem)] short:absolute short:bottom-0 short:left-[73%] short:h-[80svh] short:-translate-x-1/2 [@media(max-height:42rem)_and_(orientation:portrait)]:h-[35svh] lg:absolute lg:bottom-0 lg:left-[73%] lg:h-[min(82svh,52vw,48rem)] min-[140rem]:h-[min(82svh,56rem)] lg:-translate-x-1/2">
       <div
         aria-hidden="true"
         className="absolute inset-x-[-18%] bottom-0 top-[18%] bg-[radial-gradient(50%_55%_at_50%_62%,rgb(5_8_15/80%),transparent)]"
@@ -18,7 +18,7 @@ export function HeroPortrait() {
         alt={`${profile.name}, arms crossed, wearing a navy henley shirt`}
         preload
         quality={90}
-        sizes="(min-width: 64rem) 32rem, 17rem"
+        sizes="(min-width: 64rem) 38rem, 17rem"
         className="hero-arrive relative size-full mask-[linear-gradient(to_bottom,#000_80%,transparent)] object-contain"
       />
       <DoorPost className="left-[4.4%] -translate-x-full" />

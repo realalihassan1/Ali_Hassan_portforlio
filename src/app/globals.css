@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* A phone held sideways: plenty of width, very little height. Matches useSceneShape. */
+@custom-variant short (@media (max-width: 63.99rem) and (min-aspect-ratio: 5/4));
+/* A laptop window with little height left after browser bars. */
+@custom-variant squat (@media (min-width: 64rem) and (max-height: 44rem));
+
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;

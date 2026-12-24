@@ -15,7 +15,15 @@ function useMediaQuery(query: string) {
 }
 
 export const useReducedMotion = () => useMediaQuery("(prefers-reduced-motion: reduce)");
+/** Smaller screens get lighter scenes. */
 export const useCompactScene = () => useMediaQuery("(max-width: 63.99rem)");
+
+/** How a scene is composed. "short" is a phone held sideways and matches the CSS variant of that name. */
+export function useSceneShape(): "wide" | "tall" | "short" {
+  const compact = useCompactScene();
+  const landscape = useMediaQuery("(min-aspect-ratio: 5/4)");
+  return compact ? (landscape ? "short" : "tall") : "wide";
+}
 
 let webgl: boolean | undefined;
 

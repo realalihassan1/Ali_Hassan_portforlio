@@ -3,7 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
-import { useCompactScene } from "../core/capabilities";
+import { useSceneShape } from "../core/capabilities";
 import { Boxes, Floor, doorway, doorwayEdge, withReflection, type Door } from "../core/hall";
 import { SceneCanvas } from "../core/scene-canvas";
 import { SCREEN, environments, fallbackEnvironment, type Environment } from "./environments";
@@ -30,10 +30,14 @@ const GATE = withReflection(doorwayEdge({ width: 9, height: 5, post: 0.1, depth:
 
 /** Where the screen sits in the viewport. Must match the HTML layout in archive.tsx. */
 const LAYOUT = {
-  full: { spacing: 15, weave: 2.6, x: 0.17, y: 0.02, width: 0.56, height: 0.7 },
-  compact: { spacing: 24, weave: 0, x: 0, y: -0.2, width: 0.92, height: 0.42 },
+  wide: { spacing: 15, weave: 2.6, x: 0.17, y: 0.02, width: 0.56, height: 0.7 },
+  tall: { spacing: 24, weave: 0, x: 0, y: -0.2, width: 0.92, height: 0.42 },
+  short: { spacing: 15, weave: 0, x: 0, y: 0.08, width: 0.9, height: 0.74 },
 };
-type Layout = (typeof LAYOUT)["full"];
+type Layout = (typeof LAYOUT)["wide"];
+
+/** Past this width the text column stops growing, so the screen stops growing with it. */
+const WIDEST = 1760;
 
 /** Odd stations mirror even ones, so the camera weaves down the hall. */
 const sideOf = (index: number) => (index % 2 === 0 ? 1 : -1);
@@ -206,8 +210,9 @@ function Rig({ stations, layout, targetRef, currentRef, onStation }: {
 
     const lens = camera as THREE.PerspectiveCamera;
     const aspect = size.width / size.height;
+    const fit = Math.min(1, WIDEST / size.width);
     const distance = Math.max(
-      SCREEN.width / 2 / (HALF * aspect * layout.width),
+      SCREEN.width / 2 / (HALF * aspect * layout.width * fit),
       SCREEN.width / 1.6 / 2 / (HALF * layout.height),
     );
     camera.position.x = side * layout.weave + damp(camera.position.x - side * layout.weave, pointer.current.x * 0.22, 3, step);
@@ -217,7 +222,7 @@ function Rig({ stations, layout, targetRef, currentRef, onStation }: {
     const crossing = Math.sin(between * Math.PI);
     camera.rotation.y = layout.weave ? crossing * (sideOf(from) - sideOf(to)) * 0.05 : 0;
     // Shift the picture, not the camera, so the screen sits beside the text without skewed verticals.
-    lens.setViewOffset(size.width, size.height, -side * layout.x * size.width, -layout.y * size.height, size.width, size.height);
+    lens.setViewOffset(size.width, size.height, -side * layout.x * fit * size.width, -layout.y * size.height, size.width, size.height);
 
     if (floor.current) floor.current.position.z = camera.position.z - distance;
     if (light.current) {
@@ -261,19 +266,19 @@ function buildHall(count: number, spacing: number) {
 }
 
 export default function ArchiveScene({ stations, positionRef, imagesRef, onReadyChange }: Props) {
-  const compact = useCompactScene();
-  const layout = compact ? LAYOUT.compact : LAYOUT.full;
+  const shape = useSceneShape();
+  const layout = LAYOUT[shape];
   const currentRef = useRef(0);
   const [active, setActive] = useState(0);
   const [halls] = useState(() => ({
-    full: buildHall(stations.length, LAYOUT.full.spacing),
-    compact: buildHall(stations.length, LAYOUT.compact.spacing),
+    near: buildHall(stations.length, LAYOUT.wide.spacing),
+    far: buildHall(stations.length, LAYOUT.tall.spacing),
   }));
-  const hall = compact ? halls.compact : halls.full;
+  const hall = shape === "tall" ? halls.far : halls.near;
 
   return (
     <SceneCanvas onReadyChange={onReadyChange} camera={{ fov: FOV, near: 1, far: 60, position: [0, SCREEN.y, 9], rotation: [0, 0, 0] }}>
-      <fog attach="fog" args={["#080b14", compact ? 16 : 8, compact ? 44 : 30]} />
+      <fog attach="fog" args={["#080b14", shape === "tall" ? 16 : 8, shape === "tall" ? 44 : 30]} />
       <hemisphereLight args={["#5b7fc4", "#0a1020", 0.8]} />
       <directionalLight position={[4, 8, 6]} intensity={0.9} color="#c9d8ff" />
       <Rig stations={stations} layout={layout} targetRef={positionRef} currentRef={currentRef} onStation={setActive} />

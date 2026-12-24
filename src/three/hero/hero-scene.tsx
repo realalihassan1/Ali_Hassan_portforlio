@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { useCompactScene, useReducedMotion } from "../core/capabilities";
+import { useCompactScene, useReducedMotion, useSceneShape } from "../core/capabilities";
 import { Boxes, Floor, doorway, doorwayEdge, withReflection, type Door } from "../core/hall";
 import { SceneCanvas } from "../core/scene-canvas";
 
@@ -12,9 +12,9 @@ import { SceneCanvas } from "../core/scene-canvas";
  * the front doorway are HTML (see hero-portrait.tsx), so they never depend on WebGL.
  */
 const EYES = {
-  full: { y: 1.7, z: 9 },
+  wide: { y: 1.7, z: 9 },
   // Further back and higher, so on narrow screens the doorway frames the portrait below the name.
-  compact: { y: 2.6, z: 18.5 },
+  tall: { y: 2.6, z: 18.5 },
 };
 const DOOR: Door = { width: 4.3, height: 4.15, post: 0.13, depth: 0.42 };
 const SPACING = 2.1;
@@ -41,8 +41,8 @@ const HALLS = { full: buildHall(8), compact: buildHall(5) };
 const OPENING = 3;
 const lerpPace = (seconds: number) => THREE.MathUtils.lerp(1.6, 6, Math.min(seconds / 2.5, 1));
 
-function Rig({ compact, still }: { compact: boolean; still: boolean }) {
-  const eye = compact ? EYES.compact : EYES.full;
+function Rig({ tall, still }: { tall: boolean; still: boolean }) {
+  const eye = tall ? EYES.tall : EYES.wide;
   const pointer = useRef({ x: 0, y: 0 });
   const sweep = useRef<THREE.PointLight>(null);
 
@@ -60,7 +60,7 @@ function Rig({ compact, still }: { compact: boolean; still: boolean }) {
     // Shift the lens, not the camera, so the hall sits right of centre with straight verticals.
     const lens = camera as THREE.PerspectiveCamera;
     const halfWidth = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * lens.aspect;
-    const offset = compact ? 0 : -(CENTRE * 2 - 1) * halfWidth * lens.getFilmWidth();
+    const offset = tall ? 0 : -(CENTRE * 2 - 1) * halfWidth * lens.getFilmWidth();
     if (Math.abs(lens.filmOffset - offset) > 0.001) {
       lens.filmOffset = offset;
       lens.updateProjectionMatrix();
@@ -89,7 +89,8 @@ function Rig({ compact, still }: { compact: boolean; still: boolean }) {
 export default function HeroScene() {
   const compact = useCompactScene();
   const still = useReducedMotion();
-  const eye = compact ? EYES.compact : EYES.full;
+  const tall = useSceneShape() === "tall";
+  const eye = tall ? EYES.tall : EYES.wide;
   const { frames, edges, accent } = compact ? HALLS.compact : HALLS.full;
 
   return (
@@ -109,7 +110,7 @@ export default function HeroScene() {
         shadow-bias={-0.0005}
       />
       <pointLight position={[0, 2.4, HALL_END + 1.5]} color="#5f8dff" intensity={160} distance={18} />
-      <Rig compact={compact} still={still} />
+      <Rig tall={tall} still={still} />
 
       <Boxes boxes={frames} shadows={!compact}>
         <meshStandardMaterial color="#33435f" roughness={0.42} metalness={0.25} />

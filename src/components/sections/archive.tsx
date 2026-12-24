@@ -36,18 +36,18 @@ export function Archive({ projects }: { projects: Project[] }) {
     <div data-live={live} className="relative overflow-x-clip">
       {/* The absolute layer keeps the sticky hall inside the archive, so it never covers the next section. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="sticky top-0 h-svh overflow-hidden">
+        <div className="sticky top-0 h-lvh overflow-hidden lg:h-svh">
           {webgl && !still && (
             <SceneBoundary>
               <ArchiveScene stations={stations} positionRef={position} imagesRef={images} onReadyChange={setLive} />
             </SceneBoundary>
           )}
-          <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-bg to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-16 bg-linear-to-b from-bg to-transparent" />
         </div>
       </div>
 
       {/* Starts one screen down, so the index appears only once the first project is in place. */}
-      <div className="pointer-events-none absolute inset-x-0 top-[100svh] bottom-0 z-10 hidden motion-safe:xl:block">
+      <div className="pointer-events-none absolute inset-x-0 top-[100svh] bottom-0 z-10 hidden motion-safe:xl:block squat:hidden!">
         <nav aria-label="Projects" className="pointer-events-auto sticky top-[calc(100svh-4rem)] mx-auto w-fit">
           <MotionConfig reducedMotion="user">
             <ul className="flex gap-1">
@@ -81,9 +81,9 @@ export function Archive({ projects }: { projects: Project[] }) {
           <li key={project.slug} id={project.slug} className="-scroll-mt-16 motion-safe:lg:h-[180svh]">
             <article
               aria-labelledby={`${project.slug}-name`}
-              className="shell grid motion-safe:lg:sticky motion-safe:lg:top-0 lg:min-h-svh lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-20"
+              className="shell grid grid-cols-1 motion-safe:lg:sticky motion-safe:lg:top-0 lg:min-h-svh lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-20 squat:pt-20 squat:pb-4"
             >
-              <figure className={`grid h-[62svh] content-center lg:row-start-1 lg:h-auto lg:col-span-8 ${index % 2 ? "" : "lg:col-start-5"}`}>
+              <figure className={`grid h-[62svh] content-center short:h-svh short:pt-14 lg:row-start-1 lg:h-auto lg:col-span-8 ${index % 2 ? "" : "lg:col-start-5"}`}>
                 {project.screenshot && (
                   <Image
                     ref={(element) => {
@@ -93,7 +93,7 @@ export function Archive({ projects }: { projects: Project[] }) {
                     alt={project.screenshot.alt}
                     quality={90}
                     sizes="(min-width: 64rem) 75vw, 100vw"
-                    className="archive-screen h-auto w-full"
+                    className="archive-screen h-auto w-full short:mx-auto short:max-h-[74svh] short:w-auto"
                   />
                 )}
               </figure>
@@ -121,11 +121,11 @@ function ProjectInfo({ project }: { project: Project }) {
 
   return (
     <>
-      <h3 id={`${project.slug}-name`} className="reveal text-4xl leading-[1.05] xl:text-5xl">{name}</h3>
+      <h3 id={`${project.slug}-name`} className="reveal wrap-anywhere text-4xl leading-[1.05] xl:text-5xl squat:text-4xl">{name}</h3>
       <p className="mt-2 text-sm text-muted">{category}</p>
-      <p className="reveal mt-5 max-w-[60ch] text-strong">{summary}</p>
+      <p className="reveal mt-5 max-w-[60ch] text-strong squat:mt-3">{summary}</p>
       {details.length > 0 && (
-        <dl className="mt-5 grid max-w-[60ch] gap-3 text-sm leading-relaxed">
+        <dl className="mt-5 grid max-w-[60ch] gap-3 text-sm leading-relaxed squat:mt-3 squat:gap-2 squat:leading-normal">
           {details.map(([term, text]) => (
             <div key={term} className="reveal">
               <dt className="text-muted">{term}</dt>

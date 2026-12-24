@@ -52,7 +52,7 @@ export function Navigation() {
             <Link
               href="/#contact"
               aria-current={active === "contact" ? "location" : undefined}
-              className="inline-flex h-10 items-center rounded-full border border-line px-5 text-sm text-strong transition-colors hover:border-accent hover:text-accent aria-[current]:border-accent aria-[current]:text-accent"
+              className="inline-flex h-11 items-center rounded-full border border-line px-5 text-sm text-strong transition-colors hover:border-accent hover:text-accent aria-[current]:border-accent aria-[current]:text-accent"
             >
               Contact
             </Link>
