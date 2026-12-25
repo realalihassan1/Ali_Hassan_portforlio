@@ -103,8 +103,7 @@ export function NetworkDiagram({ focus, paused }: { focus: Focus; paused: boolea
               {input >= 0 ? (
                 <button
                   type="button"
-                  aria-pressed={value === 1}
-                  aria-label={name}
+                  aria-label={`${name}: ${value ? "On" : "Off"}`}
                   onClick={() => setInputs(input === 0 ? [1 - inputs[0], inputs[1]] : [inputs[0], 1 - inputs[1]])}
                   className={`${circle} cursor-pointer hover:brightness-125`}
                   style={style}

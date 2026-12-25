@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "@/three/core/capabilities";
 
-const FORMING_SECONDS = 3.4;
+const FORMING_SECONDS = 1.8;
 const SIGNALS = 16;
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));

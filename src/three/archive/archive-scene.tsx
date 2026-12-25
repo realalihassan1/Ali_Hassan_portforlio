@@ -53,6 +53,22 @@ function presence(position: number, index: number) {
   return offset > 0 ? 1 - smoothstep(offset, 0.05, 0.34) : smoothstep(offset, -0.6, -0.12);
 }
 
+/**
+ * On phones the words scroll over the hall. A screen shows only while the words above and below
+ * it are clear of it, measured from the HTML figure that reserves its place.
+ */
+function clearOfText(image: HTMLImageElement | null, aspect: number, layout: Layout, size: { width: number; height: number }) {
+  const figure = image?.closest("figure")?.getBoundingClientRect();
+  if (!figure) return 1;
+  const unit = Math.min((size.width * layout.width) / SCREEN.width, (size.height * layout.height * 1.6) / SCREEN.width);
+  const half = (SCREEN.width / aspect / 2) * unit;
+  const centre = (0.5 + layout.y) * size.height;
+  // Padding around the text in archive.tsx: pt-16 above it, pb-24 below.
+  const below = figure.bottom + 64 - (centre + half);
+  const above = centre - half - (figure.top - 96);
+  return smoothstep(below / size.height, 0.01, 0.08) * smoothstep(above / size.height, 0.01, 0.08);
+}
+
 function useScreenTexture(imagesRef: Props["imagesRef"], index: number) {
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
 
@@ -176,8 +192,8 @@ function Station({ station, index, layout, positionRef, imagesRef, clipsRef }: {
   const wide = layout.weave > 0;
   const [environment, beside] = useMemo(() => {
     const surroundings = environments[station.slug] ?? fallbackEnvironment;
-    // Beside the text, only low blocks standing on the floor stay.
-    const clear = ({ position, scale }: Box) => position[0] * side > -3.4 || (position[1] - scale[1] / 2 < 0.1 && position[1] + scale[1] / 2 < 1.5);
+    // Nothing stands behind the text.
+    const clear = ({ position }: Box) => position[0] * side > -3.4;
     return [surroundings, { ...surroundings, boxes: surroundings.boxes.filter(clear) }];
   }, [station.slug, side]);
   const contents = { environment: wide && side ? beside : environment, texture: clip ?? texture, aspect: station.aspect };
@@ -189,9 +205,10 @@ function Station({ station, index, layout, positionRef, imagesRef, clipsRef }: {
     void gl.compileAsync(scene, camera);
   }, [gl, scene, camera, texture]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, size }) => {
     if (!group.current) return;
-    const alpha = presence(positionRef.current, index);
+    let alpha = presence(positionRef.current, index);
+    if (!wide && alpha > 0 && station.aspect) alpha *= clearOfText(imagesRef.current[index], station.aspect, layout, size);
     group.current.visible = alpha > 0.002;
     if (!group.current.visible) return;
     group.current.rotation.y = -side * (layout.weave ? 0.13 : 0) - (positionRef.current - index) * 0.35;

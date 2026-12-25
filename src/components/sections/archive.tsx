@@ -58,7 +58,24 @@ export function Archive({ projects, below = {} }: {
     })),
   );
 
-  // Each recording plays once, silently, after its project has settled on the still image. The button pauses or replays it.
+  // Fetch the current recording and the next one ahead of time, so they start without waiting for the network.
+  useEffect(() => {
+    if (!list.current || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const observer = new IntersectionObserver(
+      ([{ isIntersecting }]) => {
+        if (!isIntersecting) return;
+        for (const index of [active, active + 1]) {
+          images.current[index]?.setAttribute("loading", "eager");
+          clips.current[index]?.setAttribute("preload", "auto");
+        }
+      },
+      { rootMargin: "150% 0px" },
+    );
+    observer.observe(list.current);
+    return () => observer.disconnect();
+  }, [active]);
+
+  // Each recording plays once, silently, as its project arrives. The button pauses or replays it.
   useEffect(() => {
     const clip = clips.current[active];
     if (!clip) return;
@@ -71,7 +88,7 @@ export function Archive({ projects, below = {} }: {
         timer = setTimeout(() => {
           clip.dataset.seen = "true";
           void clip.play().catch(() => {});
-        }, 1600);
+        }, 200);
       },
       { threshold: 0.4 },
     );
@@ -169,6 +186,10 @@ export function Archive({ projects, below = {} }: {
                       onPlaying={(event) => {
                         event.currentTarget.toggleAttribute("data-playing", true);
                         setPlaying(index);
+                      }}
+                      onTimeUpdate={({ currentTarget: clip }) => {
+                        const rate = clip.currentTime < (project.screenshot?.clip?.quickUntil ?? 0) ? 2 : 1;
+                        if (clip.playbackRate !== rate) clip.playbackRate = rate;
                       }}
                       onPause={() => setPlaying(-1)}
                       onEnded={(event) => event.currentTarget.toggleAttribute("data-playing", false)}

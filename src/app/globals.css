@@ -100,10 +100,10 @@
   html { scroll-behavior: smooth; }
 
   /* Hero entrance: one short sequence. Text and portrait are in place within a second. */
-  .hero-letter > span { animation: letter-top 0.95s var(--ease-out-soft) calc(var(--letter) * 70ms + 120ms) backwards; }
-  .hero-letter > span:last-child { animation-name: letter-bottom; }
+  .hero-letter > span, .hero-letter::after { animation: letter-top 0.7s var(--ease-out-soft) calc(var(--letter) * 40ms) backwards; }
+  .hero-letter::after { animation-name: letter-bottom; }
   .hero-rise { animation: rise 0.8s var(--ease-out-soft) var(--delay, 0ms) backwards; }
-  .hero-arrive { animation: arrive 1.2s var(--ease-out-soft) backwards; }
+  .hero-arrive { animation: arrive 0.8s var(--ease-out-soft) backwards; }
 
   @supports (animation-timeline: view()) {
     .reveal {
@@ -149,7 +149,7 @@
 /* Each letter forms from two halves. Once they meet, the first copy shows whole and the second is gone, so no seam is left. */
 .hero-letter { position: relative; display: inline-block; }
 .hero-letter > span { display: inline-block; }
-.hero-letter > span:last-child { position: absolute; inset: 0; opacity: 0; }
+.hero-letter::after { content: attr(data-letter) / ""; position: absolute; inset: 0; opacity: 0; }
 
 @keyframes letter-top {
   from { opacity: 0; transform: translateY(-0.55em); clip-path: inset(-10% -10% 49% -10%); }

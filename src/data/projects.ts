@@ -14,8 +14,8 @@ export type Screenshot = {
   image: StaticImageData;
   alt: string;
   caption?: string;
-  /** Short silent recording, with the same proportions as the image. */
-  clip?: { src: string; action: string };
+  /** Short silent recording, with the same proportions as the image. It runs at double speed up to `quickUntil` seconds. */
+  clip?: { src: string; action: string; quickUntil?: number };
 };
 
 /**
@@ -54,7 +54,7 @@ export const projects: Project[] = [
     screenshot: {
       image: visionary,
       alt: "ONEXA Visionary desktop app: system gauges and status on the left, a face drawn from connected points in the centre marked Listening, and communication and command panels on the right.",
-      clip: { src: "/clips/visionary.mp4", action: "Watch it wake up" },
+      clip: { src: "/clips/visionary.mp4", action: "Watch it wake up", quickUntil: 2.9 },
     },
     more: { text: "The science", href: "#visionary-science" },
     credit: { text: "Based on Mark LVII by FatihMakes, CC BY-NC 4.0", href: "https://github.com/FatihMakes/Mark-LVII" },

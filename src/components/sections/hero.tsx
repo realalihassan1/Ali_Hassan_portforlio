@@ -13,8 +13,7 @@ function NameLine({ word, start }: { word: string; start: number }) {
   return (
     <span className="hero-line block whitespace-nowrap">
       {[...word].map((letter, index) => (
-        <span key={index} className="hero-letter" style={{ "--letter": start + index } as CSSProperties}>
-          <span>{letter}</span>
+        <span key={index} className="hero-letter" data-letter={letter} style={{ "--letter": start + index } as CSSProperties}>
           <span>{letter}</span>
         </span>
       ))}
@@ -37,13 +36,11 @@ export function Hero() {
         <p className="hero-rise w-fit text-[clamp(1rem,4.8vw,1.125rem)] font-medium text-accent md:text-lead">{keep(profile.role)}</p>
         <h1
           id="hero-title"
+          aria-label={profile.name}
           className="hero-drift -ml-[0.05em] mt-2 w-fit text-[min(23.5vw,10.5svh)] uppercase leading-[0.84] tracking-[-0.06em] md:text-[min(23.5vw,12svh)] beside:text-[min(calc(var(--room)/3.9),30svh)] short:text-[min(13vw,24svh)]"
         >
-          <span className="sr-only">{profile.name}</span>
-          <span aria-hidden="true">
-            <NameLine word={first} start={0} />
-            <NameLine word={last} start={first.length} />
-          </span>
+          <NameLine word={first} start={0} />{" "}
+          <NameLine word={last} start={first.length} />
         </h1>
       </div>
       <HeroPortrait />
