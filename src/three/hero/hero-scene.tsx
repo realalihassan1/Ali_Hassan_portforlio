@@ -3,12 +3,12 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { useCompactScene, useReducedMotion, useSceneShape } from "../core/capabilities";
-import { Boxes, Floor, doorway, doorwayEdge, withReflection, type Door } from "../core/hall";
+import { useCompactScene, useReducedMotion, useStackedHero } from "../core/capabilities";
+import { Boxes, Floor, doorway, withReflection, type Door } from "../core/hall";
 import { SceneCanvas } from "../core/scene-canvas";
 
 /**
- * A dark hall of doorways, centred behind the portrait. The portrait itself and
+ * A dark hall of doorways opening onto a cream wall in daylight, centred behind the portrait. The portrait itself and
  * the front doorway are HTML (see hero-portrait.tsx), so they never depend on WebGL.
  */
 const EYES = {
@@ -19,7 +19,7 @@ const EYES = {
 const DOOR: Door = { width: 4.3, height: 4.15, post: 0.13, depth: 0.42 };
 const SPACING = 2.1;
 const PORTRAIT_DOOR_Z = -1.2;
-const HALL_END = -17;
+const HALL_END = -10.4;
 const FOV = 35;
 /** Horizontal centre of the portrait, as a fraction of the viewport. Matches hero-portrait.tsx. */
 const CENTRE = 0.73;
@@ -30,13 +30,13 @@ const hall = (count: number) =>
 function buildHall(count: number) {
   const doors = hall(count);
   return {
-    frames: withReflection(doors.flatMap((z) => doorway(DOOR, z))),
-    edges: withReflection(doors.slice(1).flatMap((z) => doorwayEdge(DOOR, z))),
-    accent: withReflection(doorwayEdge(DOOR, PORTRAIT_DOOR_Z)),
+    frames: withReflection(doors.filter((_, index) => index !== 1).flatMap((z) => doorway(DOOR, z))),
+    /** One doorway is painted green. */
+    painted: withReflection(doorway({ ...DOOR, post: 0.2 }, doors[1])),
   };
 }
 
-const HALLS = { full: buildHall(8), compact: buildHall(5) };
+const HALLS = { full: buildHall(5), compact: buildHall(4) };
 
 const OPENING = 3;
 const lerpPace = (seconds: number) => THREE.MathUtils.lerp(1.6, 6, Math.min(seconds / 2.5, 1));
@@ -83,24 +83,24 @@ function Rig({ tall, still }: { tall: boolean; still: boolean }) {
     }
   });
 
-  return <pointLight ref={sweep} position={[-1.6, 2.4, -3]} color="#3ecf8e" intensity={9} distance={7} />;
+  return <pointLight ref={sweep} position={[-1.6, 2.4, -3]} color="#fff0d2" intensity={7} distance={7} />;
 }
 
 export default function HeroScene() {
   const compact = useCompactScene();
   const still = useReducedMotion();
-  const tall = useSceneShape() === "tall";
+  const tall = useStackedHero();
   const eye = tall ? EYES.tall : EYES.wide;
-  const { frames, edges, accent } = compact ? HALLS.compact : HALLS.full;
+  const { frames, painted } = compact ? HALLS.compact : HALLS.full;
 
   return (
     <SceneCanvas shadows={compact ? false : "percentage"} camera={{ fov: FOV, near: 0.1, far: 40, position: [0, eye.y, eye.z + (still ? 0 : OPENING)], rotation: [0, 0, 0] }}>
-      <fog attach="fog" args={["#080b14", eye.z, eye.z + 18]} />
-      <hemisphereLight args={["#5b7fc4", "#0a1020", 0.9]} />
+      <fog attach="fog" args={["#070c17", eye.z, eye.z + 18]} />
+      <hemisphereLight args={["#dfe0dd", "#1a2130", 0.75]} />
       <directionalLight
         position={[4.5, 8, 5]}
-        intensity={1.5}
-        color="#c9d8ff"
+        intensity={1.3}
+        color="#fff2dc"
         castShadow={!compact}
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-8}
@@ -109,18 +109,19 @@ export default function HeroScene() {
         shadow-camera-bottom={-10}
         shadow-bias={-0.0005}
       />
-      <pointLight position={[0, 2.4, HALL_END + 1.5]} color="#5f8dff" intensity={160} distance={18} />
+      <pointLight position={[0, 2.4, HALL_END + 1.5]} color="#fff0d2" intensity={70} distance={11} />
       <Rig tall={tall} still={still} />
 
       <Boxes boxes={frames} shadows={!compact}>
-        <meshStandardMaterial color="#33435f" roughness={0.42} metalness={0.25} />
+        <meshStandardMaterial color="#26344f" roughness={0.85} />
       </Boxes>
-      <Boxes boxes={edges}>
-        <meshBasicMaterial color="#4a6596" />
+      <Boxes boxes={painted} shadows={!compact}>
+        <meshStandardMaterial color="#2f8a64" roughness={0.9} />
       </Boxes>
-      <Boxes boxes={accent}>
-        <meshBasicMaterial color="#3ecf8e" />
-      </Boxes>
+      <mesh position={[0, DOOR.height / 2, HALL_END]}>
+        <planeGeometry args={[DOOR.width, DOOR.height]} />
+        <meshBasicMaterial color="#f2ede1" fog={false} toneMapped={false} />
+      </mesh>
 
       <Floor shadows={!compact} />
     </SceneCanvas>

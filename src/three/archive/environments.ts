@@ -8,12 +8,18 @@ export const SCREEN = { width: 6, y: 2.35 };
 
 export type Environment = {
   accent: string;
+  /** Opacity of the blocks. */
+  strength: number;
   boxes: Box[];
   /** Lens rings around the screen: radius and depth. */
   rings?: [radius: number, z: number][];
   /** A light bar that sweeps across, as a scanner would. */
   scan?: boolean;
 };
+
+const CREAM = "#f2ede1";
+const GREEN = "#4bb286";
+const INK = "#0a1120";
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index);
 
@@ -36,8 +42,8 @@ const cockpit: Box[] = [
       { position: [x * 3.29, SCREEN.y + y * 1.67, -0.1], scale: [0.03, 0.69, 0.03] },
     ]),
   ),
-  ...range(13).map((i): Box => ({ position: [(i - 6) * 1.2, 0.01, -1], scale: [0.012, 0.012, 10] })),
-  ...range(9).map((i): Box => ({ position: [0, 0.01, 3 - i * 1.2], scale: [14.4, 0.012, 0.012] })),
+  ...range(13).map((i): Box => ({ position: [(i - 6) * 1.2, 0.01, -3], scale: [0.012, 0.012, 6.6] })),
+  ...range(6).map((i): Box => ({ position: [0, 0.01, 0.3 - i * 1.3], scale: [14.4, 0.012, 0.012] })),
 ];
 
 /** A field of sample points for the scanner to pass over. */
@@ -57,6 +63,13 @@ const pipeline: Box[] = [6, 5, 4, 3, 2, 1].flatMap((count, stage) => {
     { position: [x + 1.3, SCREEN.y, -2.4], scale: [0.015, Math.max((count - 1) * 0.8, 0.4), 0.015] },
   ];
 });
+
+/** Rooms on a floor plan, standing upright behind the screen. */
+const blueprint: Box[] = [
+  ...outline(9.5, 4.6, -2.4, 0.03).map(({ position: [x, y, z], scale }): Box => ({ position: [x - 1.5, y, z], scale })),
+  ...[-4.4, -3.3, 3.5, 4.8].map((x, i): Box => ({ position: [x, SCREEN.y + (i % 2 ? 0.9 : -0.6), -2.4], scale: [0.03, i % 2 ? 2.8 : 3.4, 0.03] })),
+  ...[[-5.3, 0.6, 1.9], [-4.6, -1.1, 2.6], [5.4, 0.3, 1.7], [4.9, -1.2, 2.7], [5.2, 1.4, 2.1]].map(([x, y, width]): Box => ({ position: [x, SCREEN.y + y, -2.4], scale: [width, 0.03, 0.03] })),
+];
 
 /** A single heartbeat, repeated. */
 const PULSE = [0.05, 0.05, 0.09, 0.05, 0.05, 0.3, 1.5, 0.55, 0.05, 0.05, 0.16, 0.22, 0.1, 0.05];
@@ -78,17 +91,27 @@ const conversation: Box[] = range(7).flatMap((row): Box[] => [
 ]);
 
 export const environments: Record<string, Environment> = {
-  visionary: { accent: "#c9a24d", boxes: cockpit },
-  "face-attendance": { accent: "#4d86ff", boxes: scanner, scan: true },
-  "insight-crm": { accent: "#3f74e0", boxes: pipeline },
-  "alaya-eye-care": { accent: "#7cc3e6", boxes: [], rings: [[3.75, -0.5], [3.95, -1.6], [4.2, -2.7], [4.5, -3.8]] },
+  visionary: { accent: CREAM, strength: 0.32, boxes: cockpit },
+  "face-attendance": { accent: GREEN, strength: 0.6, boxes: scanner, scan: true },
+  insight: { accent: "#14704b", strength: 0.85, boxes: pipeline },
+  "cuibex-crm": { accent: CREAM, strength: 0.6, boxes: blueprint },
+  "alaya-eye-care": { accent: INK, strength: 0.9, boxes: [], rings: [[3.75, -0.5], [3.95, -1.6], [4.2, -2.7], [4.5, -3.8]] },
   "momentum-international": {
-    accent: "#c9a24d",
-    boxes: [...outline(7, 4.2, -0.8, 0.02), ...outline(8.2, 4.7, -2, 0.02), ...outline(9.6, 5.2, -3.2, 0.012)],
+    accent: CREAM,
+    strength: 0.5,
+    boxes: [...outline(7.4, 4.4, -0.8, 0.02), ...outline(8.6, 4.9, -2, 0.02), ...outline(10, 5.4, -3.2, 0.012)],
   },
-  "mediguide-ai": { accent: "#d9606b", boxes: pulse },
-  "finwise-ai": { accent: "#e0b354", boxes: columns },
-  onegpt: { accent: "#8b6cf0", boxes: conversation },
+  "mediguide-ai": { accent: "#f08fa6", strength: 0.8, boxes: pulse },
+  "finwise-ai": { accent: CREAM, strength: 0.85, boxes: columns },
+  onegpt: { accent: "#26334d", strength: 0.9, boxes: conversation },
 };
 
-export const fallbackEnvironment: Environment = { accent: "#8995a8", boxes: [] };
+export const fallbackEnvironment: Environment = { accent: CREAM, strength: 0.3, boxes: [] };
+
+/** Paint for each kind of room. `air` must match --color-bg in globals.css. */
+export const rooms = {
+  navy: { air: "#070c17", wall: "#24324d", edge: "#33425f", floor: "#0b1322" },
+  paper: { air: "#f2ede1", wall: "#d9d0bb", edge: "#c6bba2", floor: "#e9e2d2" },
+  rose: { air: "#2e0b18", wall: "#6b2740", edge: "#85344f", floor: "#38101f" },
+  green: { air: "#0f3327", wall: "#22614b", edge: "#2f7a60", floor: "#123b2e" },
+};

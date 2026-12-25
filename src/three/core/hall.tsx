@@ -70,10 +70,15 @@ const floorGeometry = (() => {
   return geometry;
 })();
 
-export function Floor({ shadows, z = -4 }: { shadows: boolean; z?: number }) {
+/** `flat` paints it one exact colour, without lighting. */
+export function Floor({ shadows, flat, z = -4 }: { shadows: boolean; flat?: string; z?: number }) {
   return (
     <mesh geometry={floorGeometry} dispose={null} rotation-x={-Math.PI / 2} position={[0, 0, z]} receiveShadow={shadows}>
-      <meshStandardMaterial vertexColors color="#0f1729" roughness={0.55} metalness={0.1} transparent opacity={0.84} />
+      {flat ? (
+        <meshBasicMaterial vertexColors color={flat} toneMapped={false} transparent opacity={0.88} />
+      ) : (
+        <meshStandardMaterial vertexColors color="#0c1424" roughness={0.75} transparent opacity={0.84} />
+      )}
     </mesh>
   );
 }

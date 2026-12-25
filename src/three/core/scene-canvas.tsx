@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCompactScene, useReducedMotion } from "./capabilities";
 
 type Props = Pick<CanvasProps, "camera" | "children" | "shadows"> & {
+  paused?: boolean;
   /** Reports when the canvas is drawing, and when it stops (for example after a lost GPU context). */
   onReadyChange?: (ready: boolean) => void;
 };
@@ -13,7 +14,7 @@ type Props = Pick<CanvasProps, "camera" | "children" | "shadows"> & {
  * Decorative canvas shared by every scene. It never takes pointer events, stops
  * rendering off screen, and draws a still frame when reduced motion is requested.
  */
-export function SceneCanvas({ children, shadows, camera, onReadyChange }: Props) {
+export function SceneCanvas({ children, shadows, camera, paused = false, onReadyChange }: Props) {
   const wrapper = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const [ready, setReady] = useState(false);
@@ -37,7 +38,7 @@ export function SceneCanvas({ children, shadows, camera, onReadyChange }: Props)
         camera={camera}
         shadows={shadows}
         dpr={compact ? [1, 1.5] : [1, 1.75]}
-        frameloop={still ? "demand" : visible ? "always" : "never"}
+        frameloop={still ? "demand" : visible && !paused ? "always" : "never"}
         gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
         style={{ pointerEvents: "none" }}
         onCreated={({ gl }) => {

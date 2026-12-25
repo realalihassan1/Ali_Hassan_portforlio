@@ -25,6 +25,10 @@ export function useSceneShape(): "wide" | "tall" | "short" {
   return compact ? (landscape ? "short" : "tall") : "wide";
 }
 
+/** The hero stacks its name above the window. Every shape except the CSS variants "beside" and "short". */
+export const useStackedHero = () =>
+  useMediaQuery("(max-aspect-ratio: 0.9999), (max-width: 63.99rem) and (max-aspect-ratio: 1.2499)");
+
 let webgl: boolean | undefined;
 
 /** False when WebGL is missing or would run in slow software emulation. */

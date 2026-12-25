@@ -1,23 +1,19 @@
 import Link from "next/link";
-import { Highlight } from "@/components/ui/section";
 import { projects } from "@/data/projects";
 import { Archive } from "./archive";
+import { InsightDetail } from "./insight";
+import { NeuralLesson } from "./neural/lesson";
 
 export function Projects() {
   return (
-    <section id="projects" aria-labelledby="projects-title" className="border-t border-line pt-24 md:pt-36">
-      <div className="shell grid gap-10 pb-16 lg:grid-cols-[1fr_auto] lg:items-end">
-        <h2 id="projects-title" className="reveal-title max-w-[18ch] text-title leading-[1.02]">
-          The project <Highlight>archive</Highlight>
-        </h2>
-        <Link
-          href="#experience"
-          className="inline-flex min-h-11 items-center text-muted underline decoration-line underline-offset-8 transition-colors hover:text-strong"
-        >
+    <section id="projects" aria-labelledby="projects-title" className="pt-24 md:pt-40">
+      <div className="shell flex flex-wrap items-end justify-between gap-x-10 gap-y-4 pb-10">
+        <h2 id="projects-title" className="reveal-title text-[clamp(3.5rem,13vw,13rem)] leading-[0.85]">Projects</h2>
+        <Link href="#experience" className="inline-flex min-h-11 items-center text-strong underline decoration-accent decoration-2 underline-offset-8 transition-colors hover:text-accent">
           Skip to experience
         </Link>
       </div>
-      <Archive projects={projects} />
+      <Archive projects={projects} below={{ visionary: <NeuralLesson />, insight: <InsightDetail /> }} />
     </section>
   );
 }

@@ -1,9 +1,8 @@
 export const profile = {
   name: "Ali Hassan",
-  role: "AI Engineer | Full-Stack Developer",
+  role: "AI Engineer, building business solutions",
   headline: "Building Intelligent Systems. Engineering Real-World Solutions.",
-  summary:
-    "Computer science undergraduate building AI-powered applications, automation workflows and scalable software.",
+  summary: "AI engineer and co-founder of ONEXA, turning real-world business problems into practical, automated software.",
   email: "itsalihassan20@gmail.com",
   linkedin: "https://linkedin.com/in/realalihassan/",
   github: "https://github.com/realalihassan1",

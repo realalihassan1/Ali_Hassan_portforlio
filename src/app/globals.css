@@ -2,30 +2,67 @@
 
 /* A phone held sideways: plenty of width, very little height. Matches useSceneShape. */
 @custom-variant short (@media (max-width: 63.99rem) and (min-aspect-ratio: 5/4));
+/* The hero sets its name beside the window; every other shape stacks them. Matches useStackedHero. */
+@custom-variant beside (@media (min-width: 64rem) and (min-aspect-ratio: 1/1));
 /* A laptop window with little height left after browser bars. */
 @custom-variant squat (@media (min-width: 64rem) and (max-height: 44rem));
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
 }
 
 @theme {
-  /* Neutrals match ONEXA. Green takes the role blue plays there. */
-  --color-bg: #080b14;
-  --color-surface: #101725;
-  --color-surface-2: #171e2c;
-  --color-strong: #f8faff;
-  --color-body: #e5eaf3;
-  --color-muted: #8995a8;
-  --color-accent: #3ecf8e;
-  --color-accent-deep: #1f9d68;
-  --color-line: rgb(137 149 168 / 18%);
+  /* Navy carries the page, cream is a full surface of its own, green is a matte paint: never a light. */
+  --color-bg: #070c17;
+  --color-surface: #0e1626;
+  --color-surface-2: #18233a;
+  --color-strong: #faf6ec;
+  --color-body: #dcd8cc;
+  --color-muted: #9ba2ad;
+  --color-accent: #4bb286;
+  --color-accent-deep: #2f8a64;
+  --color-line: rgb(250 246 236 / 18%);
 
-  --text-title: clamp(2.25rem, 5.4vw, 4.75rem);
-  --text-lead: clamp(1.125rem, 1.5vw, 1.375rem);
+  --text-title: clamp(2.75rem, 7.6vw, 7.25rem);
+  --text-lead: clamp(1.125rem, 1.6vw, 1.5rem);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The same roles, on cream or in a painted room. Everything inside follows. */
+@layer components {
+  .paper {
+    --color-bg: #f2ede1;
+    --color-surface: #e8e1d1;
+    --color-surface-2: #dcd3bf;
+    --color-strong: #0a1120;
+    --color-body: #2b3344;
+    --color-muted: #5b6270;
+    --color-accent: #14704b;
+    --color-accent-deep: #0e5539;
+    --color-line: rgb(10 17 32 / 20%);
+    color-scheme: light;
+  }
+  .room-green {
+    --color-bg: #0f3327;
+    --color-surface: #164435;
+    --color-surface-2: #1f5644;
+    --color-body: #e4e4d6;
+    --color-muted: #b0c2b5;
+    --color-accent: #8fd6b2;
+    --color-line: rgb(250 246 236 / 24%);
+  }
+  .room-rose {
+    --color-bg: #2e0b18;
+    --color-surface: #42162a;
+    --color-surface-2: #572038;
+    --color-body: #f0dfdf;
+    --color-muted: #d0b0b8;
+    --color-accent: #f5a3b5;
+    --color-line: rgb(250 246 236 / 24%);
+  }
+  .paper, .room-green, .room-rose { background-color: var(--color-bg); color: var(--color-body); }
 }
 
 @layer base {
@@ -42,13 +79,13 @@
   }
   h1, h2, h3 {
     color: var(--color-strong);
-    font-weight: 500;
-    letter-spacing: -0.035em;
+    font-weight: 600;
+    letter-spacing: -0.04em;
     text-wrap: balance;
   }
   p { text-wrap: pretty; }
-  ::selection { background: rgb(62 207 142 / 28%); color: var(--color-strong); }
-  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; border-radius: 4px; }
+  ::selection { background: rgb(75 178 134 / 35%); color: var(--color-strong); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
 }
 
 @utility shell {
@@ -63,7 +100,8 @@
   html { scroll-behavior: smooth; }
 
   /* Hero entrance: one short sequence. Text and portrait are in place within a second. */
-  .hero-line > span { animation: line-rise 0.9s var(--ease-out-soft) var(--delay, 0ms) backwards; }
+  .hero-letter > span { animation: letter-top 0.95s var(--ease-out-soft) calc(var(--letter) * 70ms + 120ms) backwards; }
+  .hero-letter > span:last-child { animation-name: letter-bottom; }
   .hero-rise { animation: rise 0.8s var(--ease-out-soft) var(--delay, 0ms) backwards; }
   .hero-arrive { animation: arrive 1.2s var(--ease-out-soft) backwards; }
 
@@ -78,25 +116,14 @@
       animation-timeline: view();
       animation-range: entry 0% cover 28%;
     }
-    /* Light crosses the key words as the heading arrives. */
-    .highlight {
-      color: transparent;
-      background: linear-gradient(90deg, var(--color-accent) 50%, var(--color-strong) 50%) 100% 0 / 200% 100%;
-      background-clip: text;
-      animation: light linear both;
-      animation-timeline: view();
-      animation-range: entry 60% cover 36%;
-    }
-    .timeline::before {
-      content: "";
-      position: absolute;
-      inset: 0 auto 0 -1px;
-      width: 1px;
-      background: var(--color-accent);
-      transform-origin: top;
-      animation: draw linear both;
-      animation-timeline: view();
-      animation-range: entry 30% cover 55%;
+    /* Words under a centred screen leave before they would slide over it. */
+    @media (min-width: 64rem) {
+      .project-stage { view-timeline: --stage block; }
+      [data-live="true"] .theatre-text {
+        animation: leave linear both;
+        animation-timeline: --stage;
+        animation-range: exit 0% exit 14%;
+      }
     }
     /* Leaving the hero, the name lifts away and the portrait settles back. */
     .hero-drift, .hero-recede {
@@ -104,15 +131,34 @@
       animation-timeline: scroll(root);
       animation-range: 0 100svh;
     }
-    .hero-recede { --drift: 3.5rem; }
+    .hero-drift { animation-name: drift, leave; animation-range: 0 100svh, 5svh 45svh; }
+    .hero-recede { --drift: 0rem; }
+    @media (min-width: 64rem) and (min-aspect-ratio: 1/1) { .hero-recede { --drift: 3.5rem; } }
   }
 }
 
-/* The mask is wider than the line so tight leading never clips a letter. */
-.hero-line { display: block; overflow: clip; overflow-clip-margin: 0.06em; }
-.hero-line > span { display: block; }
+/*
+ * The space left of the 3D window. The window is centred at 73% and its frame reaches 35.5% of the
+ * height to each side, so 41svh leaves a gap. The name is sized from this and cannot reach the window.
+ */
+.hero-room {
+  --gutter: max(clamp(1.25rem, 4vw, 4rem), calc((100vw - 96rem) / 2 + 4rem));
+  --room: calc(73vw - 41svh - var(--gutter));
+}
 
-@keyframes line-rise { from { transform: translateY(105%); } }
+/* Each letter forms from two halves. Once they meet, the first copy shows whole and the second is gone, so no seam is left. */
+.hero-letter { position: relative; display: inline-block; }
+.hero-letter > span { display: inline-block; }
+.hero-letter > span:last-child { position: absolute; inset: 0; opacity: 0; }
+
+@keyframes letter-top {
+  from { opacity: 0; transform: translateY(-0.55em); clip-path: inset(-10% -10% 49% -10%); }
+  99.9% { opacity: 1; transform: none; clip-path: inset(-10% -10% 49% -10%); }
+}
+@keyframes letter-bottom {
+  from { opacity: 0; transform: translateY(0.55em); clip-path: inset(49% -10% -10% -10%); }
+  99.9% { opacity: 1; transform: none; clip-path: inset(49% -10% -10% -10%); }
+}
 @keyframes rise { from { opacity: 0; transform: translateY(1.25rem); } }
 @keyframes arrive { from { transform: translateY(1.5rem) scale(1.025); } }
 @keyframes drift { to { transform: translateY(var(--drift, -2.5rem)); } }
@@ -120,18 +166,24 @@
   from { clip-path: inset(0 -0.2em 100% -0.2em); transform: translateY(35%); }
   to { clip-path: inset(-0.2em -0.2em -0.25em -0.2em); }
 }
-@keyframes light { to { background-position: 0 0; } }
-@keyframes draw { from { transform: scaleY(0); } }
+@keyframes leave { to { opacity: 0; } }
 @keyframes reveal {
   from { opacity: 0; transform: translateY(2rem); }
 }
+
+/* A pulse running along an active connection. */
+.neural-signal { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .neural-signal { display: block; stroke-dasharray: 0.07 1; animation: neural-signal 1.8s linear infinite; }
+}
+@keyframes neural-signal { from { stroke-dashoffset: 0.07; } to { stroke-dashoffset: -1; } }
 
 /* Once a screenshot is drawn in the 3D archive, its HTML copy steps back but stays available to assistive tech. */
 .archive-screen { transition: opacity 0.4s; }
 [data-live="true"] .archive-screen[data-in-scene],
 [data-live="true"] .archive-screen[data-in-scene] ~ video { opacity: 0; }
 
-.menu-dialog::backdrop { background: rgb(8 11 20 / 70%); }
+.menu-dialog::backdrop { background: rgb(7 12 23 / 80%); }
 .menu-dialog {
   opacity: 1;
   transition: opacity 0.25s, translate 0.35s var(--ease-out-soft), display 0.35s allow-discrete, overlay 0.35s allow-discrete;

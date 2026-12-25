@@ -1,28 +1,33 @@
-export type Role = {
-  organisation: string;
-  title: string;
-  /** Add once Ali has confirmed the dates. */
-  period?: string;
-  /** Add once Ali has confirmed the responsibilities. */
-  duties?: string[];
-};
+export type Role = { organisation: string; title: string; period: string; summary: string };
 
 export const experience: Role[] = [
-  { organisation: "ONEXA", title: "Co-founder / AI Engineer", period: "October 2026 to present" },
-  { organisation: "CUIBEX", title: "AI Engineer", period: "September to October 2026" },
+  {
+    organisation: "ONEXA",
+    title: "Co-founder, AI Engineer",
+    period: "October 2026 to present",
+    summary: "Turning repetitive business processes into intelligent, automated systems.",
+  },
+  {
+    organisation: "CUIBEX",
+    title: "AI Engineer",
+    period: "September to October 2026",
+    summary: "Replaced generic cold emails with software that finds leads and automates personal outreach.",
+  },
+  {
+    organisation: "NAVTTC",
+    title: "Artificial Intelligence Training",
+    period: "July to September 2026",
+    summary: "Three months of structured, practical training in AI and its use in real-world software.",
+  },
 ];
 
-/** Only skills found in Ali's public code. Others are added once confirmed. */
+/** Skills found in Ali's public code or confirmed by Ali. */
 export const expertise = [
-  { area: "AI & data", skills: ["Python", "NumPy", "Pandas", "Matplotlib", "OpenCV"] },
   { area: "Generative AI", skills: ["OpenAI", "Gemini", "LangChain", "RAG", "FAISS"] },
-  { area: "Backend", skills: ["FastAPI", "REST APIs", "JWT authentication"] },
-  { area: "Frontend", skills: ["Next.js", "React", "TypeScript", "JavaScript", "Tailwind CSS"] },
-  { area: "Voice & automation", skills: ["LiveKit", "API integrations", "Email workflows"] },
-  { area: "Databases & tools", skills: ["PostgreSQL", "SQLite", "Git", "GitHub"] },
+  { area: "Data and vision", skills: ["Python", "OpenCV", "NumPy", "Pandas"] },
+  { area: "Automation", skills: ["LiveKit", "API integrations", "Email workflows"] },
+  { area: "Systems", skills: ["FastAPI", "PostgreSQL", "MongoDB", "SQLite"] },
+  { area: "Interfaces", skills: ["Next.js", "React", "TypeScript", "Tailwind CSS"] },
 ] as const;
 
-export const education = [
-  { title: "BS Computer Science", place: "Bahria University, Lahore Campus", period: "2024–2028" },
-  { title: "Artificial Intelligence training", place: "NAVTTC", period: undefined },
-] as const;
+export const education = { title: "BS Computer Science", place: "Bahria University, Lahore", period: "2024 to 2028" } as const;

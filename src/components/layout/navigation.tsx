@@ -8,8 +8,6 @@ import { profile, sections } from "@/data/profile";
 import { transitions } from "@/lib/motion";
 import { useActiveSection } from "@/lib/use-active-section";
 
-const links = sections.filter(({ id }) => id !== "contact");
-
 export function Navigation() {
   const active = useActiveSection();
   const menu = useRef<HTMLDialogElement>(null);
@@ -24,38 +22,30 @@ export function Navigation() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md">
+      <header className="fixed inset-x-0 top-0 z-40 bg-bg">
         <div className="shell flex h-16 items-center justify-between gap-6">
-          <Link href="/#top" className="inline-flex min-h-11 items-center font-medium tracking-tight text-strong">
+          <Link href="/#top" className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight text-strong">
             {profile.name}
-            <span aria-hidden="true" className="text-accent">.</span>
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
-            {links.map(({ id, label }) => (
+          <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
+            {sections.map(({ id, label }) => (
               <Link
                 key={id}
                 href={`/#${id}`}
                 aria-current={active === id ? "location" : undefined}
-                className={`relative inline-flex h-16 items-center text-sm transition-colors ${active === id ? "text-strong" : "text-muted hover:text-strong"}`}
+                className={`relative inline-flex h-16 items-center text-sm transition-colors ${active === id ? "text-accent" : "text-strong hover:text-accent"}`}
               >
                 {label}
                 {active === id && (
                   <motion.span
                     layoutId="nav-indicator"
                     transition={transitions.indicator}
-                    className="absolute inset-x-0 -bottom-px h-0.5 bg-accent"
+                    className="absolute inset-x-0 top-0 h-1 bg-accent"
                   />
                 )}
               </Link>
             ))}
-            <Link
-              href="/#contact"
-              aria-current={active === "contact" ? "location" : undefined}
-              className="inline-flex h-11 items-center rounded-full border border-line px-5 text-sm text-strong transition-colors hover:border-accent hover:text-accent aria-[current]:border-accent aria-[current]:text-accent"
-            >
-              Contact
-            </Link>
           </nav>
 
           <button
@@ -74,7 +64,7 @@ export function Navigation() {
         ref={menu}
         aria-label="Menu"
         onClick={(event) => event.target === event.currentTarget && menu.current?.close()}
-        className="menu-dialog m-0 w-full max-w-none border-b border-line bg-surface text-body"
+        className="menu-dialog m-0 w-full max-w-none bg-surface text-body"
       >
         <div className="shell pb-8">
           <div className="flex h-16 items-center justify-end">
@@ -94,7 +84,7 @@ export function Navigation() {
                 href={`/#${id}`}
                 onClick={() => menu.current?.close()}
                 aria-current={active === id ? "location" : undefined}
-                className="block border-t border-line py-3.5 text-2xl tracking-tight text-strong aria-[current]:text-accent"
+                className="block border-t border-line py-3 text-3xl font-semibold tracking-tight text-strong aria-[current]:text-accent"
               >
                 {label}
               </Link>

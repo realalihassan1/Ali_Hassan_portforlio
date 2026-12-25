@@ -1,30 +1,20 @@
-import { Highlight } from "@/components/ui/section";
 import { insight } from "@/data/insight";
 
-/** A closer look at one project, linked from its place in the archive. */
-export function Insight() {
+/** A closer look at Insight, on the same cream sheet as its room. */
+export function InsightDetail() {
   return (
-    <section id="insight-in-detail" aria-labelledby="insight-title" className="border-t border-line py-24 md:py-36">
+    <div id="insight-in-detail" role="group" aria-labelledby="insight-title" className="paper py-24 md:py-36">
       <div className="shell">
-        <h2 id="insight-title" className="reveal-title max-w-[20ch] text-title leading-[1.02]">
-          Insight CRM, from search to <Highlight>personal email</Highlight>
-        </h2>
-        <p className="reveal mt-8 max-w-[60ch] text-lead">
-          Lead generation, outreach and customer records share one workspace, as the foundation of a complete business
-          solution. Sending limits and opt-out checks are built in to protect the sender&rsquo;s reputation and lower the
-          risk of spam filtering or a blocked account.
-        </p>
-        <div className="mt-12 grid gap-12 md:mt-20 lg:grid-cols-3 lg:gap-10">
-          {insight.map(({ title, points }) => (
-            <div key={title} className="reveal border-t border-line pt-6">
-              <h3 className="text-2xl leading-tight">{title}</h3>
-              <ul className="mt-5 max-w-[60ch] space-y-4 leading-relaxed">
-                {points.map((point) => <li key={point}>{point}</li>)}
-              </ul>
-            </div>
+        <h3 id="insight-title" className="reveal-title max-w-[16ch] text-title leading-[0.95]">From search to personal email</h3>
+        <ol className="mt-14 border-t-2 border-strong md:mt-24">
+          {insight.map(({ title, text }) => (
+            <li key={title} className="reveal grid gap-x-10 gap-y-3 border-b border-line py-8 md:py-10 lg:grid-cols-12 lg:items-baseline">
+              <h4 className="text-5xl leading-none font-semibold tracking-tight text-accent md:text-7xl lg:col-span-5">{title}</h4>
+              <p className="max-w-[44ch] text-lead leading-snug text-strong lg:col-span-7">{text}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
-    </section>
+    </div>
   );
 }
